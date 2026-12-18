@@ -1,7 +1,7 @@
 # Kampüs Dengesi — Işık Üniversitesi 2D
 
-Link: [BURAYI SİZ YAZIN]  
-Hazırlayan: [BURAYI SİZ YAZIN]
+Link: [https://ege123.github.io/oyun1/]  
+Hazırlayan: [EGE SARIKAYA]
 
 ## Fikir
 Işık Üniversitesi kampüsünde bir öğrencinin günlük akademik, sosyal ve fiziksel dengesini konu alan üstten görünümlü (top-down, 2.5D) bir tarayıcı oyunudur. Merkez haritada dersliklere (`A Blok · YÖBİ2213 Lab`, `Büyük Amfi`) girip **Zeka** seviyesini yükseltir, `Kahve Dünyası` ve `Lavazza` masalarında oturup **Sosyallik** ile **Enerji** kazanırsınız. Sol yoldan gidildiğinde **Bado Yemekhanesi** (**Açlık** & **Enerji**), **Bordo Yurt**, **Nizamiye** ve yaya geçitlerinde yol veren araçların bulunduğu Batı Kampüs'e; Lavazza üstündeki sağ yoldan devam edildiğinde ise **Fizik** statını daha zor ve sabırlı antrenmanlarla yükselten **Gym Salonu**'na ulaşılır. Hem masaüstünde klavye/fare hem de mobilde dokunmatik kontrollerle oynanabilir.

@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" role="img" aria-label="Işık Üniversitesi 2D Kampüs İllüstrasyonu">
+  <defs>
+    <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#DBEAFE" />
+      <stop offset="100%" stop-color="#F6F1E7" />
+    </linearGradient>
+    <linearGradient id="seaGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#2563EB" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#0F2744" stop-opacity="0.18" />
+    </linearGradient>
+  </defs>
+
+  <!-- Sky & Distant Sea Horizon -->
+  <rect width="640" height="480" fill="url(#skyGrad)" />
+  <circle cx="110" cy="90" r="34" fill="#FEF3C7" />
+  <circle cx="110" cy="90" r="22" fill="#FDE68A" />
+  <rect y="210" width="640" height="36" fill="url(#seaGrad)" />
+
+  <!-- Rolling Campus Lawn -->
+  <path d="M0 245 Q180 220 360 242 T640 232 L640 480 L0 480 Z" fill="#2E7D5B" />
+  <path d="M0 295 Q220 270 430 298 T640 285 L640 480 L0 480 Z" fill="#378E68" />
+
+  <!-- Stone Walkway -->
+  <path d="M225 480 C250 385 320 340 410 310 L465 310 C385 355 340 410 325 480 Z" fill="#EFE6D5" />
+
+  <!-- Pine Trees (Şile Campus feel) -->
+  <g transform="translate(55, 195)">
+    <rect x="16" y="54" width="8" height="24" rx="3" fill="#7C4A2D" />
+    <polygon points="20,0 42,34 0,34" fill="#1F5E43" />
+    <polygon points="20,18 45,56 -5,56" fill="#256E4F" />
+  </g>
+  <g transform="translate(545, 190)">
+    <rect x="16" y="56" width="8" height="26" rx="3" fill="#7C4A2D" />
+    <polygon points="20,0 44,36 -4,36" fill="#1F5E43" />
+    <polygon points="20,20 48,60 -8,60" fill="#256E4F" />
+  </g>
+
+  <!-- Academic Lecture Building (A Blok) -->
+  <g transform="translate(65, 130)">
+    <rect x="0" y="34" width="230" height="135" rx="10" fill="#FFFDF9" stroke="#0F2744" stroke-width="4" />
+    <polygon points="-10,38 115,-10 240,38" fill="#0F2744" />
+    <rect x="24" y="58" width="44" height="34" rx="5" fill="#DBEAFE" stroke="#0F2744" stroke-width="2.5" />
+    <rect x="93" y="58" width="44" height="34" rx="5" fill="#DBEAFE" stroke="#0F2744" stroke-width="2.5" />
+    <rect x="162" y="58" width="44" height="34" rx="5" fill="#DBEAFE" stroke="#0F2744" stroke-width="2.5" />
+    <rect x="90" y="112" width="50" height="57" rx="6" fill="#2563EB" stroke="#0F2744" stroke-width="3" />
+    <circle cx="130" cy="142" r="3.5" fill="#FFFDF9" />
+  </g>
+
+  <!-- Outdoor Cafe Area (Kahve Dünyası & Lavazza Inspired) -->
+  <g transform="translate(345, 225)">
+    <!-- Terrace Deck -->
+    <rect x="0" y="65" width="240" height="125" rx="16" fill="#E9DEC9" stroke="#0F2744" stroke-width="3.5" />
+    <!-- Parasol 1 (Amber) -->
+    <rect x="64" y="34" width="5" height="62" fill="#0F2744" />
+    <path d="M18 38 Q66 -8 114 38 Z" fill="#D97706" stroke="#0F2744" stroke-width="3" />
+    <!-- Table 1 & Chairs -->
+    <ellipse cx="66" cy="98" rx="30" ry="12" fill="#FFFDF9" stroke="#0F2744" stroke-width="3" />
+    <circle cx="30" cy="105" r="11" fill="#8B4513" stroke="#0F2744" stroke-width="2.5" />
+    <circle cx="102" cy="105" r="11" fill="#8B4513" stroke="#0F2744" stroke-width="2.5" />
+    <!-- Coffee Cup -->
+    <rect x="60" y="84" width="12" height="11" rx="2" fill="#0F2744" />
+    <path d="M63 79 Q65 73 63 69" stroke="#D97706" stroke-width="2" fill="none" stroke-linecap="round" />
+
+    <!-- Parasol 2 (Navy/Blue) -->
+    <rect x="172" y="42" width="5" height="60" fill="#0F2744" />
+    <path d="M128 46 Q174 2 220 46 Z" fill="#2563EB" stroke="#0F2744" stroke-width="3" />
+    <!-- Table 2 -->
+    <ellipse cx="174" cy="108" rx="28" ry="11" fill="#FFFDF9" stroke="#0F2744" stroke-width="3" />
+    <circle cx="140" cy="114" r="10" fill="#B45309" stroke="#0F2744" stroke-width="2.5" />
+    <circle cx="208" cy="114" r="10" fill="#B45309" stroke="#0F2744" stroke-width="2.5" />
+  </g>
+
+  <!-- Stylized Student Walking on Path -->
+  <g transform="translate(268, 358)">
+    <ellipse cx="22" cy="64" rx="18" ry="6" fill="rgba(15,39,68,0.22)" />
+    <rect x="10" y="28" width="24" height="28" rx="9" fill="#2563EB" stroke="#0F2744" stroke-width="3" />
+    <circle cx="22" cy="16" r="13" fill="#F7C9A9" stroke="#0F2744" stroke-width="3" />
+    <path d="M9 15 Q22 0 35 15 Q34 6 22 4 Q10 6 9 15 Z" fill="#0F2744" />
+    <rect x="30" y="34" width="10" height="12" rx="2" fill="#F6F1E7" stroke="#0F2744" stroke-width="2" />
+  </g>
+</svg>

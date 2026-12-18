@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kampüs Dengesi — Işık Üniversitesi 2D</title>
+
+  <!-- Google Fonts (Türkçe karakter destekli) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="style.css" />
+
+  <!-- Kütüphaneler (jsDelivr CDN - Hafta 12 menüsünden en çok 3 kütüphane kuralına uygun: GSAP & Howler.js) -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/howler@2.2.4/dist/howler.min.js" defer></script>
+  <script src="game.js" defer></script>
+</head>
+<body>
+  <!-- Giriş Ekranı -->
+  <div id="introOverlay" class="intro-overlay" role="dialog" aria-modal="true" aria-labelledby="introTitle">
+    <div class="intro-card">
+      <div class="intro-hero">
+        <img
+          src="resimler/kampus-kapak.svg"
+          alt="Işık Üniversitesi Şile kampüsü ve açık hava kahve alanı illüstrasyonu"
+          class="intro-image"
+        />
+        <div class="intro-hero-content">
+          <span class="badge badge-navy">IŞIK ÜNİVERSİTESİ · 2D KAMPÜS</span>
+          <h1 id="introTitle">Kampüs Dengesi</h1>
+          <p class="intro-desc">
+            Dersliklere girip <strong>Zeka</strong> seviyeni yükselt, Kahve Dünyası ve Lavazza
+            masalarında oturup arkadaşlarınla <strong>Sosyallik</strong> puanını artır.
+          </p>
+          <div class="intro-rules">
+            <div class="intro-rule-item">
+              <span class="dot dot-blue"></span>
+              <span><strong>Derslikler (A Blok &amp; Lab):</strong> Gir ve çalış — Zeka yükselir</span>
+            </div>
+            <div class="intro-rule-item">
+              <span class="dot dot-amber"></span>
+              <span><strong>Kahve Dünyası &amp; Lavazza:</strong> Masaya otur — Sosyallik &amp; Enerji yükselir</span>
+            </div>
+            <div class="intro-rule-item">
+              <span class="dot dot-green"></span>
+              <span><strong>Kontrol:</strong> WASD / Oklar veya tıklayarak yürü, E / Boşluk ile otur</span>
+            </div>
+          </div>
+          <button id="startGameBtn" class="btn btn-primary btn-large" type="button">
+            Kampüse Başla
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Üst Bilgi Çubuğu -->
+  <header class="topbar">
+    <div class="topbar-brand">
+      <img
+        src="resimler/ogrenci-kart.svg"
+        alt="Öğrenci karakter portresi"
+        class="student-avatar"
+      />
+      <div>
+        <div class="brand-row">
+          <span class="brand-title">Kampüs Dengesi</span>
+          <span id="rankBadge" class="badge badge-blue">Çaylak Öğrenci</span>
+        </div>
+        <div class="zone-status">
+          <span class="zone-label">Konum:</span>
+          <strong id="currentZoneText">Merkez Avlu</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <button id="musicToggleBtn" class="btn btn-ghost" type="button" aria-pressed="false">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M9 18V5l12-2v13"></path>
+          <circle cx="6" cy="18" r="3"></circle>
+          <circle cx="18" cy="16" r="3"></circle>
+        </svg>
+        <span id="musicBtnLabel">Müzik: Kapalı</span>
+      </button>
+
+      <button id="soundToggleBtn" class="btn btn-ghost" type="button" aria-pressed="false">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+          <line x1="23" y1="9" x2="17" y2="15"></line>
+          <line x1="17" y1="9" x2="23" y2="15"></line>
+        </svg>
+        <span id="soundBtnLabel">Ses: Kapalı</span>
+      </button>
+
+      <button id="helpBtn" class="btn btn-ghost" type="button">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"></circle>
+          <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+          <line x1="12" y1="17" x2="12.01" y2="17"></line>
+        </svg>
+        <span>Nasıl Oynanır</span>
+      </button>
+
+      <button id="resetBtn" class="btn btn-outline" type="button">
+        Sıfırla
+      </button>
+    </div>
+  </header>
+
+  <!-- Ana Oyun Alanı -->
+  <main class="workspace">
+    <!-- Sol / Merkez: 2D Kampüs Tuvali -->
+    <section class="stage-panel" aria-label="2D Kampüs Oyun Alanı">
+      <div class="canvas-wrapper">
+        <canvas id="campusCanvas" width="840" height="560">
+          Tarayıcınız HTML5 Canvas desteklemiyor.
+        </canvas>
+
+        <!-- Sol Üst Arkadaşlar Sekmesi -->
+        <button id="friendsToggleBtn" class="friends-tab-btn" type="button" aria-expanded="false" aria-controls="friendsPanel">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+          </svg>
+          <span>Arkadaşlar</span>
+        </button>
+
+        <aside id="friendsPanel" class="friends-panel hidden" aria-label="Kampüs Arkadaşları ve Arkadaşlık Oranları">
+          <div class="friends-panel-head">
+            <div>
+              <strong>Arkadaşlar</strong>
+              <span class="friends-sub">Arkadaşlık (1–100)</span>
+            </div>
+            <button id="closeFriendsBtn" class="quiz-close" type="button" aria-label="Arkadaşlar panelini kapat">Kapat</button>
+          </div>
+          <ul id="friendsList" class="friends-list"></ul>
+        </aside>
+
+        <!-- Durum Bildirimi (Örn: Zeka +1, Sosyallik +1) -->
+        <div id="activityPill" class="activity-pill hidden" aria-live="polite">
+          <span id="activityPillDot" class="dot dot-blue"></span>
+          <span id="activityPillText">Ders dinleniyor...</span>
+        </div>
+
+        <!-- Etkileşim Düğmesi (Bölgeye veya öğrenciye yaklaşınca görünür) -->
+        <div id="actionBar" class="action-bar hidden">
+          <button id="contextActionBtn" class="btn btn-action" type="button">
+            Masaya Otur (E)
+          </button>
+          <button id="talkActionBtn" class="btn btn-talk hidden" type="button">
+            Sohbet Et (E)
+          </button>
+          <button id="shopActionBtn" class="btn btn-shop hidden" type="button">
+            Tezgah Menüsü (M)
+          </button>
+          <button id="quizActionBtn" class="btn btn-quiz hidden" type="button">
+            Ders Sorusu Çöz (+8 Zeka)
+          </button>
+        </div>
+
+        <!-- Geliştirilmiş Öğrenci Sohbet Penceresi (Atari Piksel RPG Görünümü + Sağda Öğrenci Portresi) -->
+        <div id="dialogueModal" class="quiz-modal dialogue-modal hidden" role="dialog" aria-labelledby="dialogueNpcName">
+          <div class="dialogue-head">
+            <div class="dialogue-identity">
+              <div id="dialogueAvatar" class="dialogue-avatar" aria-hidden="true"></div>
+              <div>
+                <div class="dialogue-title-row">
+                  <strong id="dialogueNpcName" class="dialogue-name">ÖĞRENCİ</strong>
+                  <span id="dialogueNpcRole" class="badge badge-amber">Kampüs</span>
+                </div>
+                <div class="dialogue-friend-row">
+                  <span>Arkadaşlık:</span>
+                  <div class="mini-progress-track">
+                    <div id="dialogueFriendshipBar" class="mini-progress-fill" style="width: 20%"></div>
+                  </div>
+                  <span id="dialogueFriendshipText" class="mono-tag">20 / 100</span>
+                </div>
+              </div>
+            </div>
+            <button id="closeDialogueBtn" class="quiz-close" type="button" aria-label="Sohbeti kapat">Kapat</button>
+          </div>
+          <div class="dialogue-layout">
+            <div class="dialogue-main">
+              <div class="dialogue-bubble">
+                <p id="dialogueText" class="dialogue-text"></p>
+              </div>
+              <div id="dialogueOptions" class="quiz-options dialogue-options"></div>
+              <p id="dialogueFeedback" class="quiz-feedback" aria-live="polite"></p>
+            </div>
+            <aside class="dialogue-portrait-card" aria-label="Konuşulan öğrencinin piksel portresi">
+              <canvas id="dialoguePortraitCanvas" class="dialogue-portrait-canvas" width="96" height="108"></canvas>
+              <span id="dialoguePortraitTag" class="dialogue-portrait-tag mono-tag">ÖĞRENCİ</span>
+            </aside>
+          </div>
+        </div>
+
+        <!-- Mini Ders Sorusu Kartı (Dersliklerde çıkar) -->
+        <div id="quizModal" class="quiz-modal hidden" role="dialog" aria-labelledby="quizQuestion">
+          <div class="quiz-header">
+            <span class="badge badge-blue">YÖBİ2213 HIZLI SORU</span>
+            <button id="closeQuizBtn" class="quiz-close" type="button" aria-label="Soruyu kapat">Kapat</button>
+          </div>
+          <p id="quizQuestion" class="quiz-question"></p>
+          <div id="quizOptions" class="quiz-options"></div>
+          <p id="quizFeedback" class="quiz-feedback" aria-live="polite"></p>
+        </div>
+
+        <!-- Tezgah Menüsü Kartı (Kafe, Bado ve Gym içi) -->
+        <div id="shopModal" class="quiz-modal shop-modal hidden" role="dialog" aria-labelledby="shopTitle">
+          <div class="quiz-header">
+            <div class="shop-header-meta">
+              <span id="shopBadge" class="badge badge-amber">TEZGAH MENÜSÜ</span>
+              <span id="shopMoneyTag" class="mono-tag shop-money-tag">250 TL</span>
+            </div>
+            <button id="closeShopBtn" class="quiz-close" type="button" aria-label="Menüyü kapat">Kapat</button>
+          </div>
+          <strong id="shopTitle" class="shop-title">Mekan Menüsü</strong>
+          <p id="shopSubtitle" class="shop-subtitle"></p>
+          <div id="shopItems" class="shop-items"></div>
+          <p id="shopFeedback" class="quiz-feedback" aria-live="polite"></p>
+        </div>
+      </div>
+
+      <!-- Mobil / Dokunmatik Kontroller -->
+      <div class="mobile-controls" aria-label="Dokunmatik kontroller">
+        <div class="dpad">
+          <button class="dpad-btn dpad-up" data-dir="up" type="button" aria-label="Yukarı yürü">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"></polyline></svg>
+          </button>
+          <button class="dpad-btn dpad-left" data-dir="left" type="button" aria-label="Sola yürü">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          </button>
+          <button class="dpad-btn dpad-down" data-dir="down" type="button" aria-label="Aşağı yürü">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </button>
+          <button class="dpad-btn dpad-right" data-dir="right" type="button" aria-label="Sağa yürü">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </button>
+        </div>
+        <div class="mobile-action-wrap">
+          <p class="mobile-hint">Haritada bir yere dokunarak da yürüyebilirsin.</p>
+          <button id="mobileInteractBtn" class="btn btn-primary" type="button">Etkileş / Otur</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sağ Panel: İstatistikler, Görevler ve Rehber -->
+    <aside class="hud-panel" aria-label="Öğrenci İstatistikleri ve Görevler">
+      <!-- Stat Kartı -->
+      <section class="card stats-card">
+        <div class="card-header">
+          <h2>Öğrenci İstatistikleri</h2>
+          <span id="dayTimeText" class="mono-tag">09:00 · Sabah</span>
+        </div>
+
+        <div class="stat-item">
+          <div class="stat-top">
+            <span class="stat-name">
+              <svg class="icon icon-blue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+              </svg>
+              Zeka
+            </span>
+            <span id="zekaValue" class="stat-value mono-tag">10 / 100</span>
+          </div>
+          <div class="progress-track">
+            <div id="zekaBar" class="progress-fill fill-blue" style="width: 10%"></div>
+          </div>
+          <p class="stat-hint">Dersliklerde (A Blok &amp; YÖBİ2213 Lab) yükselir.</p>
+        </div>
+
+        <div class="stat-item">
+          <div class="stat-top">
+            <span class="stat-name">
+              <svg class="icon icon-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M18 8h1a4 4 0 0 1 0 8h-1"></path>
+                <path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"></path>
+                <line x1="6" y1="1" x2="6" y2="4"></line>
+                <line x1="10" y1="1" x2="10" y2="4"></line>
+                <line x1="14" y1="1" x2="14" y2="4"></line>
+              </svg>
+              Sosyallik
+            </span>
+            <span id="sosyallikValue" class="stat-value mono-tag">10 / 100</span>
+          </div>
+          <div class="progress-track">
+            <div id="sosyallikBar" class="progress-fill fill-amber" style="width: 10%"></div>
+          </div>
+          <p class="stat-hint">Kahve Dünyası ve Lavazza koltuklarında oturunca yükselir.</p>
+        </div>
+
+        <div class="stat-item">
+          <div class="stat-top">
+            <span class="stat-name">
+              <svg class="icon icon-green" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+              </svg>
+              Enerji
+            </span>
+            <span id="enerjiValue" class="stat-value mono-tag">100 / 100</span>
+          </div>
+          <div class="progress-track">
+            <div id="enerjiBar" class="progress-fill fill-green" style="width: 100%"></div>
+          </div>
+          <p class="stat-hint">Derste azalır, kahve molasında yenilenir.</p>
+        </div>
+
+        <div class="stat-item">
+          <div class="stat-top">
+            <span class="stat-name">
+              <svg class="icon icon-terracotta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"></path>
+                <path d="M7 2v20"></path>
+                <path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"></path>
+              </svg>
+              Açlık
+            </span>
+            <span id="aclikValue" class="stat-value mono-tag">75 / 100</span>
+          </div>
+          <div class="progress-track">
+            <div id="aclikBar" class="progress-fill fill-terracotta" style="width: 75%"></div>
+          </div>
+          <p class="stat-hint">Zamanla azalır, Bado Yemekhanesi'nde yemek yiyince artar.</p>
+        </div>
+
+        <div class="stat-item">
+          <div class="stat-top">
+            <span class="stat-name">
+              <svg class="icon icon-teal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M6.5 6.5v11"></path>
+                <path d="M17.5 6.5v11"></path>
+                <path d="M3 9v6"></path>
+                <path d="M21 9v6"></path>
+                <path d="M6.5 12h11"></path>
+              </svg>
+              Fizik
+              <span id="proteinBuffBadge" class="buff-badge hidden">Protein 2x: 60s</span>
+            </span>
+            <span id="fizikValue" class="stat-value mono-tag">5 / 100</span>
+          </div>
+          <div class="progress-track">
+            <div id="fizikBar" class="progress-fill fill-teal" style="width: 5%"></div>
+          </div>
+          <p class="stat-hint">Lavazza üstü sağ yoldaki Gym Salonu'nda sporla gelişir (diğer statlara göre daha zordur).</p>
+        </div>
+
+        <div id="relationshipBox" class="relationship-box">
+          <div class="stat-top">
+            <span class="stat-name">
+              <svg class="icon icon-rose" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+              </svg>
+              İlişki
+            </span>
+            <span id="relationshipValue" class="stat-value mono-tag">Yok</span>
+          </div>
+          <p id="relationshipHint" class="stat-hint">
+            Kampüsteki bir kız öğrenciye yaklaşmak için yüksek Zeka ve Fizik etkileyicidir.
+          </p>
+        </div>
+      </section>
+
+      <!-- Görevler Kartı -->
+      <section class="card quests-card">
+        <div class="card-header">
+          <h2>Kampüs Görevleri</h2>
+          <span id="questProgressTag" class="mono-tag">0 / 3</span>
+        </div>
+        <ul id="questList" class="quest-list">
+          <li id="quest-class" class="quest-item">
+            <span class="quest-check" aria-hidden="true"></span>
+            <div>
+              <strong>YÖBİ2213 Dersine Katıl</strong>
+              <p>Derslik binasına gir ve Zeka seviyeni 35'e çıkar.</p>
+            </div>
+          </li>
+          <li id="quest-kahve" class="quest-item">
+            <span class="quest-check" aria-hidden="true"></span>
+            <div>
+              <strong>Kahve Dünyası Molası</strong>
+              <p>Kahve Dünyası'nda masaya otur ve Sosyallik'i 30'a çıkar.</p>
+            </div>
+          </li>
+          <li id="quest-lavazza" class="quest-item">
+            <span class="quest-check" aria-hidden="true"></span>
+            <div>
+              <strong>Lavazza &amp; Onur Dengesi</strong>
+              <p>Lavazza'da sosyalleş; Zeka ve Sosyallik 70'in üzerine çıksın.</p>
+            </div>
+          </li>
+        </ul>
+        <div id="victoryBanner" class="victory-banner hidden" role="status">
+          <strong>Tebrikler!</strong> Kampüs dengesini kurdun ve Onur Listesi'ne girdin.
+        </div>
+      </section>
+
+      <!-- Hızlı Rehber -->
+      <section class="card guide-card">
+        <h2>Kontroller</h2>
+        <div class="key-grid">
+          <div class="key-row"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> veya <kbd>Oklar</kbd> <span>Yürü</span></div>
+          <div class="key-row"><kbd>E</kbd> veya <kbd>Boşluk</kbd> <span>Otur / Derse Odaklan</span></div>
+          <div class="key-row"><span class="badge badge-outline">Tıkla / Dokun</span> <span>Hedefe Yürü</span></div>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <!-- Nasıl Oynanır Penceresi -->
+  <div id="helpModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="helpModalTitle">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2 id="helpModalTitle">Nasıl Oynanır?</h2>
+        <button id="closeHelpBtn" class="quiz-close" type="button">Kapat</button>
+      </div>
+      <ul class="help-list">
+        <li><strong>Derslikler (Sol Üst &amp; Sağ Üst):</strong> Kapıdan içeri girip sıralara oturduğunda <em>Zeka</em> puanın sürekli artar. İstersen ders içi hızlı soruları çözerek fazladan +8 Zeka kazanabilirsin.</li>
+        <li><strong>Kahve Dünyası (Sol Alt):</strong> Ahşap masalara veya koltuklara yaklaşıp <kbd>E</kbd> tuşuna (veya ekrandaki <em>Masaya Otur</em> düğmesine) bas. Kahve içerken <em>Sosyallik</em> ve <em>Enerji</em> artar.</li>
+        <li><strong>Lavazza Terası (Sağ Alt):</strong> Kırmızı tenteli oturma alanındaki tabure veya masalara oturarak <em>Sosyallik</em> puanını artır ve arkadaşlarınla sohbet et.</li>
+        <li><strong>Öğrenci Sohbeti (Kampüs Genelinde):</strong> Kampüsteki öğrencilerin yanına yaklaşıp <kbd>E</kbd> tuşuna bastığında (veya üzerine tıkladığında) sohbet penceresi açılır; ders hakkında konuşabilir ya da onları Kahve Dünyası / Lavazza'da birlikte oturmaya davet edebilirsin.</li>
+        <li><strong>Bado, Bordo Yurt &amp; Nizamiye (Sol Yol):</strong> Merkez haritadan sola giden yolu takip ettiğinizde Batı Kampüs'e geçersiniz. Bado Yemekhanesi'nde oturarak <em>Açlık</em> ve <em>Enerji</em> seviyenizi yükseltebilir, yaya geçitlerinden güvenle geçebilirsiniz.</li>
+        <li><strong>Gym Salonu (Sağ Yol):</strong> Lavazza'nın üstündeki yoldan sağa devam ettiğinizde Gym Salonu'na ulaşırsınız. Koşu bandı, ağırlık ve bisiklet istasyonlarında spor yaparak <em>Fizik</em> statınızı artırabilirsiniz; Fizik statı diğerlerine göre daha yavaş gelişir ve daha fazla Enerji/Açlık harcar.</li>
+        <li><strong>Pusula Haritası &amp; Para (Sağ Üst Köşe):</strong> Sağ üstteki dairesel pusula haritası bulunduğunuz bölgedeki yerinizi gösterir; altındaki para sayacı kafe/yemek harcamalarınızı ve ders ödüllerinizi takip eder.</li>
+        <li><strong>Enerji Dengesi:</strong> Ders çalışırken enerjin %10'un altına düşerse kahve bölgelerinden birine gidip dinlenmelisin.</li>
+      </ul>
+    </div>
+  </div>
+</body>
+</html>
